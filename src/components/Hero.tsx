@@ -11,9 +11,7 @@ export const Hero = () => {
             <span className="text-sm font-medium text-primary">AI-Powered Analysis</span>
           </div>
           <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-foreground mb-6 bg-clip-text text-transparent bg-gradient-to-r from-primary to-emerald-600">
-            Sentiment Analysis
-            <br />
-            <span className="text-foreground">Dashboard</span>
+            Mood Map Dashboard
           </h1>
           <p className="text-xl sm:text-2xl text-muted-foreground mb-8 max-w-3xl">
             Understand the emotional tone in your text data with advanced AI. 
