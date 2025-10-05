@@ -2,6 +2,3 @@ project_id = "bnktbwhiptvjtvfktcat"
 
 [functions.analyze-sentiment]
 verify_jwt = false
-
-[functions.parse-document]
-verify_jwt = false

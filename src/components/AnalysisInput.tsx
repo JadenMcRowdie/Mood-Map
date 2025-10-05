@@ -13,17 +13,14 @@ interface AnalysisInputProps {
 export const AnalysisInput = ({ onAnalysisComplete }: AnalysisInputProps) => {
   const [text, setText] = useState("");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [isParsingDocument, setIsParsingDocument] = useState(false);
   const { toast } = useToast();
 
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    const fileName = file.name.toLowerCase();
-    
     // Handle text files directly
-    if (fileName.endsWith('.txt') || fileName.endsWith('.csv')) {
+    if (file.name.toLowerCase().endsWith('.txt') || file.name.toLowerCase().endsWith('.csv')) {
       const reader = new FileReader();
       reader.onload = (e) => {
         const content = e.target?.result as string;
@@ -33,47 +30,10 @@ export const AnalysisInput = ({ onAnalysisComplete }: AnalysisInputProps) => {
       return;
     }
 
-    // Handle PDF and Word documents through edge function
-    if (fileName.endsWith('.pdf') || fileName.endsWith('.docx') || fileName.endsWith('.doc')) {
-      setIsParsingDocument(true);
-      try {
-        const formData = new FormData();
-        formData.append('file', file);
-
-        const { data, error } = await supabase.functions.invoke('parse-document', {
-          body: formData,
-        });
-
-        if (error) throw error;
-
-        if (data?.success && data?.text) {
-          setText(data.text);
-          toast({
-            title: "Document Parsed",
-            description: `Extracted ${data.extractedLength} characters from ${data.fileName}`,
-          });
-        } else {
-          throw new Error(data?.error || "Failed to parse document");
-        }
-      } catch (error) {
-        console.error("Document parsing error:", error);
-        toast({
-          title: "Error",
-          description: error instanceof Error ? error.message : "Failed to parse document. Please try again.",
-          variant: "destructive",
-        });
-      } finally {
-        setIsParsingDocument(false);
-        // Reset file input
-        event.target.value = '';
-      }
-      return;
-    }
-
     // Unsupported file type
     toast({
       title: "Unsupported File",
-      description: "Please upload a .txt, .csv, .pdf, .doc, or .docx file",
+      description: "Please upload a .txt or .csv file",
       variant: "destructive",
     });
     event.target.value = '';
@@ -154,7 +114,7 @@ export const AnalysisInput = ({ onAnalysisComplete }: AnalysisInputProps) => {
       <CardHeader>
         <CardTitle className="text-2xl font-bold">Analyze Text</CardTitle>
         <CardDescription>
-          Enter text directly or upload a file (TXT, CSV, PDF, Word) for sentiment analysis
+          Enter text directly or upload a file (TXT, CSV) for sentiment analysis
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -217,31 +177,20 @@ export const AnalysisInput = ({ onAnalysisComplete }: AnalysisInputProps) => {
             <Button 
               variant="outline" 
               className="w-full sm:w-auto" 
-              disabled={isParsingDocument}
               asChild
             >
               <span>
-                {isParsingDocument ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Parsing...
-                  </>
-                ) : (
-                  <>
-                    <Upload className="mr-2 h-4 w-4" />
-                    Upload Document
-                  </>
-                )}
+                <Upload className="mr-2 h-4 w-4" />
+                Upload File
               </span>
             </Button>
           </label>
           <input
             id="file-upload"
             type="file"
-            accept=".txt,.csv,.pdf,.doc,.docx"
+            accept=".txt,.csv"
             onChange={handleFileUpload}
             className="hidden"
-            disabled={isParsingDocument}
           />
         </div>
       </CardContent>
