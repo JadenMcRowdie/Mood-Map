@@ -12,6 +12,15 @@ serve(async (req) => {
   }
 
   try {
+    // Get the authorization header
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
+      return new Response(
+        JSON.stringify({ error: 'Authorization required' }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     const { text } = await req.json();
     
     if (!text || typeof text !== "string") {
@@ -109,7 +118,7 @@ Rules:
     // Ensure sentiment is lowercase
     analysis.sentiment = analysis.sentiment.toLowerCase();
 
-    // Store in database
+    // Get user from JWT token
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
@@ -118,6 +127,20 @@ Rules:
     }
 
     const supabase = createClient(supabaseUrl, supabaseKey);
+    
+    const token = authHeader.replace('Bearer ', '');
+    const { data: { user }, error: userError } = await supabase.auth.getUser(token);
+    
+    if (userError || !user) {
+      console.error('Auth error:', userError);
+      return new Response(
+        JSON.stringify({ error: 'Invalid or expired token' }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Store in database with user_id
+    console.log("Storing analysis for user:", user.id);
 
     const { data: dbData, error: dbError } = await supabase
       .from("sentiment_analyses")
@@ -126,6 +149,7 @@ Rules:
         sentiment: analysis.sentiment,
         confidence_score: analysis.confidence,
         keywords: analysis.keywords,
+        user_id: user.id,
       })
       .select()
       .single();

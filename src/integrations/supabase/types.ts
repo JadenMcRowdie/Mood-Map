@@ -23,6 +23,7 @@ export type Database = {
           sentiment: string
           text_content: string
           updated_at: string
+          user_id: string | null
         }
         Insert: {
           confidence_score: number
@@ -32,6 +33,7 @@ export type Database = {
           sentiment: string
           text_content: string
           updated_at?: string
+          user_id?: string | null
         }
         Update: {
           confidence_score?: number
@@ -41,6 +43,7 @@ export type Database = {
           sentiment?: string
           text_content?: string
           updated_at?: string
+          user_id?: string | null
         }
         Relationships: []
       }
