@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Download, TrendingUp, TrendingDown, Minus } from "lucide-react";
+import { Download, TrendingUp, TrendingDown, Minus, FileText } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
 
 interface SentimentAnalysis {
   id: string;
@@ -95,6 +97,46 @@ export const SentimentResults = ({ refreshTrigger }: SentimentResultsProps) => {
     a.click();
   };
 
+  const exportToPDF = () => {
+    const doc = new jsPDF();
+    
+    // Add title
+    doc.setFontSize(18);
+    doc.text("Sentiment Analysis Report", 14, 20);
+    
+    // Add date
+    doc.setFontSize(10);
+    doc.text(`Generated: ${new Date().toLocaleString()}`, 14, 28);
+    
+    // Prepare table data
+    const tableData = analyses.map(a => [
+      a.text_content.substring(0, 100) + (a.text_content.length > 100 ? "..." : ""),
+      a.sentiment,
+      `${(a.confidence_score * 100).toFixed(1)}%`,
+      Array.isArray(a.keywords) ? a.keywords.slice(0, 3).join(", ") : "",
+      new Date(a.created_at).toLocaleDateString(),
+    ]);
+    
+    // Add table
+    autoTable(doc, {
+      head: [["Text", "Sentiment", "Confidence", "Keywords", "Date"]],
+      body: tableData,
+      startY: 35,
+      styles: { fontSize: 8, cellPadding: 3 },
+      headStyles: { fillColor: [99, 102, 241] },
+      alternateRowStyles: { fillColor: [245, 247, 250] },
+      columnStyles: {
+        0: { cellWidth: 70 },
+        1: { cellWidth: 25 },
+        2: { cellWidth: 25 },
+        3: { cellWidth: 40 },
+        4: { cellWidth: 25 },
+      },
+    });
+    
+    doc.save(`sentiment-analysis-${Date.now()}.pdf`);
+  };
+
   if (isLoading) {
     return (
       <Card id="results" className="backdrop-blur-sm bg-card/80 shadow-lg border-border/50">
@@ -122,6 +164,10 @@ export const SentimentResults = ({ refreshTrigger }: SentimentResultsProps) => {
           </div>
           {analyses.length > 0 && (
             <div className="flex gap-2">
+              <Button onClick={exportToPDF} variant="outline" size="sm">
+                <FileText className="mr-2 h-4 w-4" />
+                PDF
+              </Button>
               <Button onClick={exportToCSV} variant="outline" size="sm">
                 <Download className="mr-2 h-4 w-4" />
                 CSV
