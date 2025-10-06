@@ -69,10 +69,12 @@ export const SentimentCharts = ({ refreshTrigger }: SentimentChartProps) => {
                 data={chartData}
                 cx="50%"
                 cy="50%"
+                paddingAngle={4}
+                minAngle={8}
                 labelLine={true}
-                label={({ cx, cy, midAngle, innerRadius, outerRadius, name, percent }) => {
+                label={({ cx, cy, midAngle, outerRadius, percent }) => {
                   const RADIAN = Math.PI / 180;
-                  const radius = outerRadius + 30;
+                  const radius = outerRadius + 28;
                   const x = cx + radius * Math.cos(-midAngle * RADIAN);
                   const y = cy + radius * Math.sin(-midAngle * RADIAN);
                   return (
@@ -84,18 +86,18 @@ export const SentimentCharts = ({ refreshTrigger }: SentimentChartProps) => {
                       dominantBaseline="central"
                       className="text-sm font-medium"
                     >
-                      {`${name}: ${(percent * 100).toFixed(0)}%`}
+                      {(percent * 100).toFixed(0)}%
                     </text>
                   );
                 }}
-                outerRadius={80}
-                fill="#8884d8"
+                outerRadius={90}
                 dataKey="value"
               >
                 {chartData.map((entry, index) => (
                   <Cell key={`cell-${index}`} fill={entry.color} />
                 ))}
               </Pie>
+              <Legend />
               <Tooltip />
             </PieChart>
           </ResponsiveContainer>
